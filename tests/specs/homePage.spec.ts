@@ -10,7 +10,7 @@ test.describe('When user visits homepage', () => {
 
     await homePage.goto();
 
-    await expect(page).toHaveTitle(/Script Converter/);
+    await expect(page).toHaveTitle(/Nawishta/);
   });
 
   test('shows every tool', async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe('When user visits homepage', () => {
 
     for (const name of TOOLS) {
       await homePage.tab(name).click();
-      await expect(homePage.tab(name)).toHaveAttribute('aria-selected', 'true');
+      await expect(homePage.tab(name)).toHaveAttribute('data-active', 'true');
       await expect(page.locator('main')).not.toBeEmpty();
     }
 
@@ -43,7 +43,7 @@ test.describe('When user visits homepage', () => {
   test('opens the correction list named in the link', async ({ page }) => {
     await page.goto('/corrections?profile=punctuation&language=hi');
 
-    await expect(new HomePage(page).tab('Corrections')).toHaveAttribute('aria-selected', 'true');
+    await expect(new HomePage(page).tab('Corrections')).toHaveAttribute('data-active', 'true');
     await expect(page.getByRole('radio', { name: 'Punctuation' })).toBeChecked();
     await expect(page.getByRole('radio', { name: 'Hindi' })).toBeChecked();
   });

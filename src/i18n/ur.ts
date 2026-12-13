@@ -2,15 +2,27 @@ import type { TranslationKeys } from './en';
 
 const ur: Record<TranslationKeys, string> = {
   // App
-  appTitle: 'اسکرپٹ کنورٹر',
-  appSubtitle: 'اردو · ہندی · رومن',
+  appTitle: 'نوشتہ',
+  appSubtitle: 'لینگویج ٹولز',
 
   // Tabs
+  navHome: 'صفحۂ اول',
   tabConverter: 'تبدیل کنندہ',
   tabDictionary: 'لغت',
   tabNaturalDictionary: 'قدرتی لغت',
   tabSpelling: 'املا',
   tabCorrections: 'تصحیحات',
+
+  // Home page
+  homeToolsHeading: 'اوزار',
+  homeToolConverterDesc: 'اردو، ہندی اور رومن رسم الخط کے درمیان تبدیلی۔',
+  homeToolDictionaryDesc: 'لغات اور ان کے اندراجات کا انتظام کریں۔',
+  homeToolNaturalDictionaryDesc: 'متعدد لغات میں الفاظ کے معانی تلاش کریں۔',
+  homeToolSpellingDesc: 'املا کی فہرستیں مرتب کریں۔',
+  homeToolCorrectionsDesc: 'خودکار تصحیح اور رموزِ اوقاف کی تصحیحات کا انتظام کریں۔',
+  homeToolEditorDesc: 'اردو متن لکھیں اور مرتب کریں۔',
+  homeOpenCta: 'کھولیں',
+  homeDictionariesHeading: 'لغات',
 
   // Autocorrect and punctuation lists
   correctionsAutocorrect: 'خودکار تصحیح',
@@ -45,14 +57,14 @@ const ur: Record<TranslationKeys, string> = {
   appearanceTitle: 'ظاہری شکل',
   appearanceTheme: 'انداز',
   themeNawishta: 'نوشتہ',
-  themeWhite: 'سفید',
-  themeBlack: 'سیاہ',
-  colorModeTitle: 'رنگ کا انداز',
-  colorModeLight: 'روشن',
-  colorModeDark: 'تاریک',
-  colorModeSystem: 'سسٹم',
+  themeWhite: 'روشن',
+  themeDark: 'تیرہ',
+  themeSunny: 'آفتابی',
+  themeSolarised: 'مہتابی',
   authLogin: 'لاگ ان',
-  authLogout: 'لاگ آؤٹ',
+  authLogout: 'اخراج',
+  authProfile: 'پروفائل',
+  authChangePassword: 'پاس ورڈ کی تبدیلی',
 
   // Spelling dictionary
   spellingNewWord: 'نیا لفظ',

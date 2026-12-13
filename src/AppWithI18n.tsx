@@ -1,46 +1,38 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { MantineProvider, DirectionProvider, type MantineColorScheme, type MantineThemeOverride } from '@mantine/core';
+import { MantineProvider, DirectionProvider, type MantineThemeOverride } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { I18nContext, getStoredLocale, setStoredLocale, getTranslations, t as tFn, type Locale, type TranslationKeys } from './i18n';
 import App from './App';
 import { AuthProvider } from './auth';
 import { createAppTheme, forcedColorScheme, getStoredTheme, setStoredTheme, type ThemeName } from './theme';
+import { getStoredUrduFont, urduFontStack } from './theme/fonts';
 
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import '@mantine/dropzone/styles.css';
 import './styles/appearance.css';
 
-const COLOR_SCHEME_KEY = 'app-color-scheme';
-
-function getStoredColorScheme(): MantineColorScheme {
-  try {
-    const stored = localStorage.getItem(COLOR_SCHEME_KEY);
-    if (stored === 'light' || stored === 'dark' || stored === 'auto') return stored;
-  } catch { /* ignore */ }
-  return 'auto';
-}
-
-function setStoredColorScheme(scheme: MantineColorScheme) {
-  try { localStorage.setItem(COLOR_SCHEME_KEY, scheme); } catch { /* ignore */ }
-}
-
 const SYSTEM_FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
-// 'Urdu UI' is defined with unicode-range in index.html — it only activates for Arabic/Urdu codepoints
-const FONT_WITH_URDU = `'Urdu UI', 'Open Sans Variable', 'Open Sans', ${SYSTEM_FONT}`;
+
+// `fontWithUrdu` builds the Mantine font stack for the given Urdu font choice (Nastaleeq or
+// Naskh, set from the other apps' appearance panel — see theme/fonts.ts). Neither Urdu stack has
+// Latin glyphs, so listing it ahead of Open Sans only affects Arabic/Urdu text — Latin text falls
+// through to Open Sans either way.
+const fontWithUrdu = (urduFont: ReturnType<typeof getStoredUrduFont>) =>
+  `${urduFontStack(urduFont)}, 'Open Sans Variable', 'Open Sans', ${SYSTEM_FONT}`;
 
 // Theme for English/default (LTR)
-const baseEn: MantineThemeOverride = {
-  fontFamily: FONT_WITH_URDU,
+const baseEnFor = (urduFont: ReturnType<typeof getStoredUrduFont>): MantineThemeOverride => ({
+  fontFamily: fontWithUrdu(urduFont),
   fontFamilyMonospace: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-  headings: { fontFamily: FONT_WITH_URDU },
-};
+  headings: { fontFamily: fontWithUrdu(urduFont) },
+});
 
-// Theme for Urdu (RTL) — same font stack, unicode-range handles the rest
-const baseUr: MantineThemeOverride = {
-  fontFamily: FONT_WITH_URDU,
-  fontFamilyMonospace: `'Urdu UI', ui-monospace, monospace`,
-  headings: { fontFamily: FONT_WITH_URDU },
+// Theme for Urdu (RTL) — same font stack
+const baseUrFor = (urduFont: ReturnType<typeof getStoredUrduFont>): MantineThemeOverride => ({
+  fontFamily: fontWithUrdu(urduFont),
+  fontFamilyMonospace: `${urduFontStack(urduFont)}, ui-monospace, monospace`,
+  headings: { fontFamily: fontWithUrdu(urduFont) },
   fontSizes: {
     xs: '0.8rem',
     sm: '0.95rem',
@@ -55,21 +47,18 @@ const baseUr: MantineThemeOverride = {
     lg: '1.9',
     xl: '2.0',
   },
-};
+});
 
 export default function AppWithI18n() {
   const [locale, setLocaleState] = useState<Locale>(getStoredLocale);
   const [themeName, setThemeNameState] = useState<ThemeName>(getStoredTheme);
-  const [colorScheme, setColorSchemeState] = useState<MantineColorScheme>(getStoredColorScheme);
+  // Read once on load, same as theme/locale — there's no switcher for this in this app, only in
+  // the others' appearance panel, so it doesn't need to react to changes after mount.
+  const [urduFont] = useState(getStoredUrduFont);
 
   const setLocale = useCallback((newLocale: Locale) => {
     setLocaleState(newLocale);
     setStoredLocale(newLocale);
-  }, []);
-
-  const setColorScheme = useCallback((scheme: MantineColorScheme) => {
-    setColorSchemeState(scheme);
-    setStoredColorScheme(scheme);
   }, []);
 
   const setThemeName = useCallback((name: ThemeName) => {
@@ -83,20 +72,37 @@ export default function AppWithI18n() {
   }, [themeName]);
 
   const dir: 'ltr' | 'rtl' = locale === 'ur' ? 'rtl' : 'ltr';
-  const theme = useMemo(() => createAppTheme(themeName, locale === 'ur' ? baseUr : baseEn), [themeName, locale]);
+
+  // DirectionProvider's `initialDirection` prop only feeds its own React context — it doesn't
+  // touch the DOM. Mantine menus/popovers render into a portal appended to <body>, outside the
+  // `dir={dir}` div below, so without this they'd always compute as ltr (wrong icon/text order
+  // and alignment in RTL) regardless of the app's own locale.
+  useEffect(() => {
+    document.documentElement.setAttribute('dir', dir);
+  }, [dir]);
+
   const tr = useMemo(() => getTranslations(locale), [locale]);
   const t = useCallback((key: TranslationKeys, ...args: (string | number)[]) => tFn(tr, key, ...args), [tr]);
+
+  useEffect(() => {
+    document.title = `${t('appTitle')} - ${t('appSubtitle')}`;
+  }, [t]);
+
+  const theme = useMemo(
+    () => createAppTheme(themeName, locale === 'ur' ? baseUrFor(urduFont) : baseEnFor(urduFont)),
+    [themeName, locale, urduFont],
+  );
 
   const i18nValue = useMemo(() => ({ locale, setLocale, tr, t, dir }), [locale, setLocale, tr, t, dir]);
 
   return (
     <I18nContext.Provider value={i18nValue}>
       <DirectionProvider initialDirection={dir} detectDirection={false}>
-        <MantineProvider theme={theme} defaultColorScheme={colorScheme} forceColorScheme={forcedColorScheme(themeName)}>
+        <MantineProvider theme={theme} defaultColorScheme="auto" forceColorScheme={forcedColorScheme(themeName)}>
           <Notifications position={dir === 'rtl' ? 'top-left' : 'top-right'} />
-          <div dir={dir} style={{ fontFamily: FONT_WITH_URDU, height: '100%' }}>
+          <div dir={dir} style={{ fontFamily: fontWithUrdu(urduFont), height: '100%' }}>
             <AuthProvider>
-              <App colorScheme={colorScheme} onColorSchemeChange={setColorScheme} theme={themeName} onThemeChange={setThemeName} />
+              <App theme={themeName} onThemeChange={setThemeName} />
             </AuthProvider>
           </div>
         </MantineProvider>

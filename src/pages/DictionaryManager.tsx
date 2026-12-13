@@ -11,7 +11,7 @@ import {
 // The transliteration dictionary: per language, romanised spellings that should convert to a known
 // native spelling instead of the rule-based result.
 const LANGUAGES = {
-  ur: { dir: 'rtl' as const, fontFamily: "'Urdu UI', inherit" },
+  ur: { dir: 'rtl' as const, fontFamily: 'var(--mantine-font-family)' },
   hi: { dir: 'ltr' as const, fontFamily: "'Noto Sans Devanagari', sans-serif" },
 };
 type Language = keyof typeof LANGUAGES;

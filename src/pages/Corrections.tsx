@@ -16,7 +16,7 @@ import {
 // writers, admins) maintain them; the API's links say who may change what. Bulk import replaces
 // entries wholesale, so it is only offered to people who manage the language tools.
 const LANGUAGES = {
-  ur: { dir: 'rtl' as const, fontFamily: "'Urdu UI', inherit" },
+  ur: { dir: 'rtl' as const, fontFamily: 'var(--mantine-font-family)' },
   hi: { dir: 'ltr' as const, fontFamily: "'Noto Sans Devanagari', sans-serif" },
   en: { dir: 'ltr' as const, fontFamily: 'inherit' },
 };

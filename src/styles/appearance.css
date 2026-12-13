@@ -1,6 +1,11 @@
-/* Typeface: Open Sans for Latin text (self-hosted through fontsource). Arabic/Urdu text falls through to
-   'Urdu UI' (see index.html). */
+/* Typefaces: Open Sans for Latin text, and Nastaliq/Naskh for Arabic/Urdu (all self-hosted
+   through fontsource) — the same stacks main-site/library-ui/library-editor offer from their
+   appearance panel; this app has no switcher of its own but picks up whichever one was last set,
+   via the shared urduFont cookie (see theme/fonts.ts for the font-family strings themselves). */
 @import '@fontsource-variable/open-sans';
+@import '@fontsource-variable/noto-nastaliq-urdu';
+@import '@fontsource/estedad/400.css';
+@import '@fontsource/estedad/700.css';
 
 /* ---------------------------------------------------------------------------------------------
    Themes. <html data-nw-theme="nawishta|white|black"> (set in AppWithI18n.tsx) picks one; Nawishta also
@@ -66,66 +71,134 @@
     --nw-accent-ink: var(--gold-soft);
 }
 
-/* White: basic and plain. */
+/* The four themes below are modelled on vajehyab.com's own theme switcher: روشن (White),
+   تیرہ (Dark), آفتابی (Sunny) and مہتابی (Solarised). Each fixes its own light/dark colour
+   scheme (see FORCED_COLOR_SCHEME in theme/index.ts) — there is no separate dark-mode toggle;
+   choosing a theme chooses its scheme too. Matches main-site's styles/appearance.css, extended
+   with this app's hero/cta/mono/reader-dark variables. */
+
+/* White — روشن: vajehyab's light theme. */
 :root[data-nw-theme='white'] {
-    --ink: #212529;
-    --ink-soft: #495057;
+    --ink: #202124;
+    --ink-soft: #6b7280;
     --paper: #ffffff;
-    --paper-deep: #f1f3f5;
-    --paper-card: #ffffff;
-    --nw-line: #dee2e6;
+    --paper-deep: #f3f4f6;
+    --paper-card: #f7f8fa;
+    --nw-line: #e5e7eb;
 
     --nw-chrome-bg: #ffffff;
-    --nw-chrome-footer-bg: #f8f9fa;
-    --nw-chrome-fg: #212529;
-    --nw-chrome-fg-soft: #495057;
-    --nw-chrome-highlight: #1c7ed6;
-    --nw-chrome-rule: #dee2e6;
-    --nw-hero-bg: #f1f3f5;
-    --nw-hero-fg: #212529;
-    --nw-hero-fg-soft: #495057;
-    --nw-hero-highlight: #1c7ed6;
-    --nw-cta-bg: #1c7ed6;
-    --nw-cta-bg-hover: #1971c2;
+    --nw-chrome-footer-bg: #f3f4f6;
+    --nw-chrome-fg: #202124;
+    --nw-chrome-fg-soft: #6b7280;
+    --nw-chrome-highlight: #2f6fdb;
+    --nw-chrome-rule: #e5e7eb;
+    --nw-hero-bg: #202124;
+    --nw-hero-fg: #fbf6ea;
+    --nw-hero-fg-soft: rgba(251, 246, 234, .75);
+    --nw-hero-highlight: #2f6fdb;
+    --nw-cta-bg: #2f6fdb;
+    --nw-cta-bg-hover: #4d85e0;
     --nw-cta-fg: #ffffff;
-    --nw-accent-ink: #1c7ed6;
-    --nw-mono-bg: #f1f3f5;
-    --nw-mono-fg: #1c7ed6;
-    --nw-reader-dark: #212529;
+    --nw-accent-ink: #2f6fdb;
+    --nw-mono-bg: #f3f4f6;
+    --nw-mono-fg: #2f6fdb;
+    --nw-reader-dark: #202124;
 
     --page-background: #ffffff;
     --page-background-dark: #ffffff;
 }
 
-/* Black: basic and plain. */
-:root[data-nw-theme='black'] {
-    --ink: #f1f3f5;
-    --ink-soft: #ced4da;
-    --paper: #000000;
-    --paper-deep: #121212;
-    --paper-card: #0b0b0b;
-    --nw-line: #2b2b2b;
+/* Dark — تیرہ: vajehyab's dark theme. */
+:root[data-nw-theme='dark'] {
+    --ink: #e5e7eb;
+    --ink-soft: #8b93a1;
+    --paper: #0b0e14;
+    --paper-deep: #0f141b;
+    --paper-card: #141a23;
+    --nw-line: #232b36;
 
-    --nw-chrome-bg: #000000;
-    --nw-chrome-footer-bg: #000000;
-    --nw-chrome-fg: #f1f3f5;
-    --nw-chrome-fg-soft: #adb5bd;
-    --nw-chrome-highlight: #74c0fc;
-    --nw-chrome-rule: #2b2b2b;
-    --nw-hero-bg: #121212;
-    --nw-hero-fg: #f1f3f5;
-    --nw-hero-fg-soft: #adb5bd;
-    --nw-hero-highlight: #74c0fc;
-    --nw-cta-bg: #74c0fc;
-    --nw-cta-bg-hover: #a5d8ff;
-    --nw-cta-fg: #000000;
-    --nw-accent-ink: #74c0fc;
-    --nw-mono-bg: #1c1c1c;
-    --nw-mono-fg: #74c0fc;
-    --nw-reader-dark: #000000;
+    --nw-chrome-bg: #05070a;
+    --nw-chrome-footer-bg: #05070a;
+    --nw-chrome-fg: #e5e7eb;
+    --nw-chrome-fg-soft: #8b93a1;
+    --nw-chrome-highlight: #5b9bf0;
+    --nw-chrome-rule: #232b36;
+    --nw-hero-bg: #05070a;
+    --nw-hero-fg: #fbf6ea;
+    --nw-hero-fg-soft: rgba(251, 246, 234, .75);
+    --nw-hero-highlight: #5b9bf0;
+    --nw-cta-bg: #5b9bf0;
+    --nw-cta-bg-hover: #7fb2f5;
+    --nw-cta-fg: #05070a;
+    --nw-accent-ink: #5b9bf0;
+    --nw-mono-bg: #05070a;
+    --nw-mono-fg: #5b9bf0;
+    --nw-reader-dark: #05070a;
 
-    --page-background: #000000;
-    --page-background-dark: #000000;
+    --page-background: #0b0e14;
+    --page-background-dark: #0b0e14;
+}
+
+/* Sunny — آفتابی: vajehyab's warm cream/sepia theme. */
+:root[data-nw-theme='sunny'] {
+    --ink: #2b2118;
+    --ink-soft: #8a7a63;
+    --paper: #ece2cb;
+    --paper-deep: #e3d7b8;
+    --paper-card: #f2ead4;
+    --nw-line: rgba(43, 33, 24, .15);
+
+    --nw-chrome-bg: #d8c9a0;
+    --nw-chrome-footer-bg: #d8c9a0;
+    --nw-chrome-fg: #2b2118;
+    --nw-chrome-fg-soft: #8a7a63;
+    --nw-chrome-highlight: #b5451b;
+    --nw-chrome-rule: #b5451b;
+    --nw-hero-bg: linear-gradient(135deg, #2e2013, #4a331d);
+    --nw-hero-fg: #fbf6ea;
+    --nw-hero-fg-soft: rgba(251, 246, 234, .75);
+    --nw-hero-highlight: #dd7a46;
+    --nw-cta-bg: #b5451b;
+    --nw-cta-bg-hover: #d35a2a;
+    --nw-cta-fg: #fbf6ea;
+    --nw-accent-ink: #b5451b;
+    --nw-mono-bg: #d8c9a0;
+    --nw-mono-fg: #b5451b;
+    --nw-reader-dark: #2e2013;
+
+    --page-background: #ece2cb;
+    --page-background-dark: #ece2cb;
+}
+
+/* Solarised — مہتابی: vajehyab's dark teal, moonlit theme. */
+:root[data-nw-theme='solarised'] {
+    --ink: #dce6e6;
+    --ink-soft: #8fa9a8;
+    --paper: #11282b;
+    --paper-deep: #0d2023;
+    --paper-card: #173539;
+    --nw-line: rgba(220, 230, 230, .12);
+
+    --nw-chrome-bg: #0d2023;
+    --nw-chrome-footer-bg: #0d2023;
+    --nw-chrome-fg: #dce6e6;
+    --nw-chrome-fg-soft: #8fa9a8;
+    --nw-chrome-highlight: #e08a4a;
+    --nw-chrome-rule: #c8692f;
+    --nw-hero-bg: #0d2023;
+    --nw-hero-fg: #fbf6ea;
+    --nw-hero-fg-soft: rgba(251, 246, 234, .75);
+    --nw-hero-highlight: #e08a4a;
+    --nw-cta-bg: #e08a4a;
+    --nw-cta-bg-hover: #eba06a;
+    --nw-cta-fg: #0d2023;
+    --nw-accent-ink: #e08a4a;
+    --nw-mono-bg: #0d2023;
+    --nw-mono-fg: #e08a4a;
+    --nw-reader-dark: #0d2023;
+
+    --page-background: #11282b;
+    --page-background-dark: #11282b;
 }
 
 /* Point Mantine's own surfaces at the theme so inputs, modals and the page match it. */

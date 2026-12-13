@@ -14,27 +14,63 @@
 }
 
 .title {
-  color: var(--nw-chrome-fg);
+  color: var(--mantine-primary-color-filled);
   white-space: nowrap;
+}
+
+.titleLink {
+  display: flex;
+  align-items: baseline;
+  color: inherit;
+  text-decoration: none;
 }
 
 .subtitle {
   color: var(--nw-chrome-fg-soft);
 }
 
-/* Tabs, buttons and toggles sit directly on the header bar, so they take the bar's colours */
-.header :global(.mantine-Tabs-tab) {
+/* The main nav: a row of NavLinks (Mantine's NavLink is block/vertical by default, sized here to
+   sit inline in the header bar instead), sitting directly on the header bar so they take its
+   colours. */
+.nav {
+  overflow-x: auto;
+  min-width: 0;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* `.nav .navLink` (two classes) rather than bare `.navLink`: Mantine's own UnstyledButton reset
+   sets `color: inherit` on the same element through a same-specificity, load-order-dependent
+   class rule, which a bare single-class rule here can lose to. The extra ancestor class makes
+   this selector unambiguously win instead. */
+.nav .navLink {
+  width: auto;
+  height: 100%;
   padding-inline: var(--mantine-spacing-xs);
-  color: var(--nw-chrome-fg-soft);
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--nw-chrome-fg);
+  background-color: transparent;
 
   @mixin hover {
     background-color: transparent;
     color: var(--nw-chrome-highlight);
   }
 
+  /* `background-color: var(--nl-bg)` in Mantine's own stylesheet reads an inline custom property
+     set by its vars resolver, which an external stylesheet can't override (inline style wins) —
+     overriding the actual `background-color` property here instead works, since that rule's
+     selector is wrapped in `:where()` and so contributes no specificity of its own. The selected
+     item is set a shade darker than the rest, with its own underline to mark it — kept slightly
+     inset from the header's own full-width bottom rule (see the AppShell `styles` prop in
+     App.tsx) via the padding/border-width split above, so the two lines don't visually merge. */
   &[data-active] {
-    color: var(--nw-chrome-highlight);
-    border-color: var(--nw-chrome-highlight);
+    background-color: transparent;
+    color: var(--nw-chrome-fg-soft);
+    border-bottom-color: var(--nw-chrome-highlight);
   }
 }
 
@@ -58,6 +94,30 @@
   }
 }
 
+/* The page footer: a static band after the page content (not a fixed AppShell bar), matching
+   main-site/library-editor's own footer — same background, rule and control colours as the
+   header, just border-top instead of border-bottom. */
+.footer {
+  background-color: var(--nw-chrome-footer-bg);
+  border-top: 3px solid var(--nw-chrome-rule);
+}
+
+.footerInner {
+  padding-top: var(--mantine-spacing-xl);
+  padding-bottom: var(--mantine-spacing-xl);
+}
+
+.footer :global(.mantine-ActionIcon-root) {
+  --ai-color: var(--nw-chrome-fg);
+  color: var(--nw-chrome-fg);
+}
+
+.footer :global(.mantine-ActionIcon-root[data-variant='default']) {
+  --ai-bg: transparent;
+  background: transparent;
+  --ai-bd: 1px solid var(--nw-chrome-fg-soft);
+}
+
 /* The "Log in" button: outlined on the bar rather than a tinted fill */
 .header :global(.mantine-Button-root[data-variant='light']) {
   background-color: transparent;
@@ -68,9 +128,20 @@
   }
 }
 
-/* Below the xl breakpoint the tab icons give way so all six tabs fit beside the controls */
-@media (max-width: 88em) {
-  .header :global(.mantine-Tabs-tabSection) {
-    display: none;
+.user {
+  color: var(--nw-chrome-fg);
+  padding: 0 var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-sm);
+  transition: background-color 100ms ease;
+
+  @mixin hover {
+    background-color: rgba(128, 128, 128, 0.18);
   }
+}
+
+/* The avatar has no real image to show, so its placeholder should read as a plain icon on the
+   bar's own background rather than a solid (often near-black) fallback tile. */
+.avatar :global(.mantine-Avatar-placeholder) {
+  background-color: transparent;
+  color: var(--nw-chrome-fg);
 }

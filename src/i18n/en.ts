@@ -1,14 +1,26 @@
 const en = {
   // App
-  appTitle: 'Script Converter',
-  appSubtitle: 'Urdu · Hindi · Roman',
+  appTitle: 'Nawishta',
+  appSubtitle: 'Language Tools',
 
   // Tabs
+  navHome: 'Home',
   tabConverter: 'Converter',
   tabDictionary: 'Dictionary',
   tabNaturalDictionary: 'Natural Dictionary',
   tabSpelling: 'Spelling',
   tabCorrections: 'Corrections',
+
+  // Home page
+  homeToolsHeading: 'Tools',
+  homeToolConverterDesc: 'Transliterate between Urdu, Hindi and Roman scripts.',
+  homeToolDictionaryDesc: 'Manage dictionaries and their entries.',
+  homeToolNaturalDictionaryDesc: 'Look up word meanings across multiple dictionaries.',
+  homeToolSpellingDesc: 'Curate spelling word lists.',
+  homeToolCorrectionsDesc: 'Manage autocorrect and punctuation corrections.',
+  homeToolEditorDesc: 'Write and format Urdu text.',
+  homeOpenCta: 'Open',
+  homeDictionariesHeading: 'Dictionaries',
 
   // Autocorrect and punctuation lists
   correctionsAutocorrect: 'Autocorrect',
@@ -44,13 +56,13 @@ const en = {
   appearanceTheme: 'Theme',
   themeNawishta: 'Nawishta',
   themeWhite: 'White',
-  themeBlack: 'Black',
-  colorModeTitle: 'Color mode',
-  colorModeLight: 'Light',
-  colorModeDark: 'Dark',
-  colorModeSystem: 'System',
+  themeDark: 'Dark',
+  themeSunny: 'Sunny',
+  themeSolarised: 'Solarised',
   authLogin: 'Log in',
   authLogout: 'Log out',
+  authProfile: 'Profile',
+  authChangePassword: 'Change password',
 
   // Spelling dictionary
   spellingNewWord: 'New word',

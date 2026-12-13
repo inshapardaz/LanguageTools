@@ -7,7 +7,7 @@ export interface Route {
 }
 
 export function parseRoute(): Route {
-  const path = window.location.pathname.replace(/^\/+/, '') || 'converter';
+  const path = window.location.pathname.replace(/^\/+/, '') || 'home';
   const parts = path.split('/');
   const params = Object.fromEntries(new URLSearchParams(window.location.search));
 
@@ -15,7 +15,7 @@ export function parseRoute(): Route {
     return { page: 'natural-dictionary', dictionaryId: parts[1], params };
   }
 
-  return { page: parts[0] || 'converter', dictionaryId: null, params };
+  return { page: parts[0] || 'home', dictionaryId: null, params };
 }
 
 export function navigate(path: string, params?: Record<string, string>, replace = false) {
@@ -37,7 +37,7 @@ export function navigate(path: string, params?: Record<string, string>, replace 
 }
 
 export function updateParams(params: Record<string, string>) {
-  const path = window.location.pathname.replace(/^\/+/, '') || 'converter';
+  const path = window.location.pathname.replace(/^\/+/, '') || 'home';
   navigate(path, params, true);
 }
 

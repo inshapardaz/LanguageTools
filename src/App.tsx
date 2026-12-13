@@ -1,17 +1,20 @@
-import { AppShell, Group, Tabs, Title, Text, Box, SegmentedControl, Tooltip, useMantineColorScheme, type MantineColorScheme, Loader, Center, Button, Menu } from '@mantine/core';
-import { IconLanguage, IconBook, IconLibrary, IconEdit, IconSun, IconMoon, IconDeviceDesktop, IconAbc, IconLogin, IconUser, IconTextSpellcheck } from '@tabler/icons-react';
-import { lazy, Suspense, useCallback } from 'react';
+import { AppShell, Avatar, Group, NavLink, Title, Text, Box, Loader, Center, Button, Menu, UnstyledButton, Burger, Drawer, Divider, ScrollArea } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { IconLogin, IconChevronDown, IconSettings, IconLockPassword, IconLogout } from '@tabler/icons-react';
+import { lazy, Suspense, useState } from 'react';
 import { useRouter } from './router';
 import { useI18n } from './i18n';
 import { useAuth } from './auth';
 import ThemeMenu from './components/ThemeMenu';
 import AppSwitcher from './components/AppSwitcher';
-import { MAIN_SITE } from './config';
+import LanguageMenu from './components/LanguageMenu';
+import { MAIN_SITE, accountUrl } from './config';
 import { type ThemeName } from './theme';
 import logo from './assets/logo.png';
 import classes from './App.module.css';
 
 // Lazy-loaded page components for bundle splitting
+const Home = lazy(() => import('./pages/Home'));
 const Converter = lazy(() => import('./pages/Converter'));
 const DictionaryManager = lazy(() => import('./pages/DictionaryManager'));
 const NaturalDictionary = lazy(() => import('./pages/NaturalDictionary'));
@@ -20,28 +23,28 @@ const Corrections = lazy(() => import('./pages/Corrections'));
 const TextEditor = lazy(() => import('./pages/TextEditor'));
 
 interface AppProps {
-  colorScheme: MantineColorScheme;
-  onColorSchemeChange: (scheme: MantineColorScheme) => void;
   theme: ThemeName;
   onThemeChange: (theme: ThemeName) => void;
 }
 
-export default function App({ colorScheme, onColorSchemeChange, theme, onThemeChange }: AppProps) {
+const NAV_ITEMS = [
+  { value: 'converter', label: 'tabConverter' },
+  { value: 'dictionary', label: 'tabDictionary' },
+  { value: 'natural-dictionary', label: 'tabNaturalDictionary' },
+  { value: 'spelling', label: 'tabSpelling' },
+  { value: 'corrections', label: 'tabCorrections' },
+  { value: 'editor', label: 'tabEditor' },
+] as const;
+
+export default function App({ theme, onThemeChange }: AppProps) {
   const { route, setPage, browseDictionary, backToList } = useRouter();
-  const { locale, setLocale, t } = useI18n();
-  const { setColorScheme } = useMantineColorScheme();
+  const { t } = useI18n();
   const { user, loading: authLoading, login, logout } = useAuth();
+  const [userMenuOpened, setUserMenuOpened] = useState(false);
+  const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] = useDisclosure(false);
 
-  // The editor keeps unsaved work as a browser draft, so leaving its tab needs no guard.
-  const handleTabChange = useCallback((v: string | null) => setPage(v || 'converter'), [setPage]);
-
-  const handleColorSchemeChange = (scheme: string) => {
-    const s = scheme as MantineColorScheme;
-    onColorSchemeChange(s);
-    setColorScheme(s);
-  };
-
-  const activeTab = route.page === 'natural-dictionary' ? 'natural-dictionary'
+  const activeTab = route.page === 'home' ? 'home'
+    : route.page === 'natural-dictionary' ? 'natural-dictionary'
     : route.page === 'dictionary' ? 'dictionary'
     : route.page === 'spelling' ? 'spelling'
     : route.page === 'corrections' ? 'corrections'
@@ -53,7 +56,7 @@ export default function App({ colorScheme, onColorSchemeChange, theme, onThemeCh
       header={{ height: 60 }}
       padding="md"
       styles={{
-        main: { display: 'flex', flexDirection: 'column', minHeight: '100vh' },
+        main: { display: 'flex', flexDirection: 'column' },
         header: {
           fontFamily: 'var(--mantine-font-family)',
           backgroundColor: 'var(--nw-chrome-bg)',
@@ -61,96 +64,164 @@ export default function App({ colorScheme, onColorSchemeChange, theme, onThemeCh
         },
       }}
     >
-      <AppShell.Header px="md" className={classes.header}>
-        <Group h="100%" justify="space-between" wrap="nowrap">
-          <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-            {/* The logo goes to the Nawishta home page */}
-            <a href={MAIN_SITE} aria-label={t('appsLogo')} title={t('appsLogo')} className={classes.logoLink}>
-              <img src={logo} alt="" className={classes.logo} />
-            </a>
-            <Title order={3} size="h4" ff="heading" className={classes.title} style={{ whiteSpace: 'nowrap' }}>{t('appTitle')}</Title>
-            <Text size="xs" visibleFrom="xl" ff="text" className={classes.subtitle}>{t('appSubtitle')}</Text>
-          </Group>
-
-          <Group gap="md" wrap="nowrap" style={{ minWidth: 0 }}>
-            <Tabs
-              value={activeTab}
-              onChange={handleTabChange}
-              variant="default"
-              styles={{ root: { alignSelf: 'stretch', display: 'flex', minWidth: 0, overflowX: 'auto' }, list: { borderBottom: 'none', flexWrap: 'nowrap' } }}
+      <AppShell.Header px="md" className={classes.header} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--mantine-spacing-md)' }}>
+        <Group h="100%" gap="md" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
+          {/* The logo goes to the Nawishta home page */}
+          <a href={MAIN_SITE} aria-label={t('appsLogo')} title={t('appsLogo')} className={classes.logoLink} style={{ flexShrink: 0 }}>
+            <img src={logo} alt="" className={classes.logo} />
+          </a>
+          <Title order={3} size="h4" ff="heading" className={classes.title} style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+            <a
+              href="/"
+              className={classes.titleLink}
+              onClick={(event) => { event.preventDefault(); setPage('home'); }}
             >
-              <Tabs.List h="100%">
-                <Tabs.Tab value="converter" leftSection={<IconLanguage size={16} />}>
-                  {t('tabConverter')}
-                </Tabs.Tab>
-                <Tabs.Tab value="dictionary" leftSection={<IconBook size={16} />}>
-                  {t('tabDictionary')}
-                </Tabs.Tab>
-                <Tabs.Tab value="natural-dictionary" leftSection={<IconLibrary size={16} />}>
-                  {t('tabNaturalDictionary')}
-                </Tabs.Tab>
-                <Tabs.Tab value="spelling" leftSection={<IconAbc size={16} />}>
-                  {t('tabSpelling')}
-                </Tabs.Tab>
-                <Tabs.Tab value="corrections" leftSection={<IconTextSpellcheck size={16} />}>
-                  {t('tabCorrections')}
-                </Tabs.Tab>
-                <Tabs.Tab value="editor" leftSection={<IconEdit size={16} />}>
-                  {t('tabEditor')}
-                </Tabs.Tab>
-              </Tabs.List>
-            </Tabs>
+              {t('appTitle')}
+              <Text component="span" size="xs" visibleFrom="xl" ff="text" ml="xs" className={classes.subtitle}>{t('appSubtitle')}</Text>
+            </a>
+          </Title>
 
-            {/* Other Nawishta apps */}
-            <AppSwitcher />
-
-            {/* Theme: Nawishta, plain white or plain black */}
-            <ThemeMenu theme={theme} onThemeChange={onThemeChange} />
-
-            {/* Color scheme toggle (Nawishta theme only: the plain themes fix the scheme) */}
-            <SegmentedControl
-              size="xs"
-              disabled={theme !== 'nawishta'}
-              value={colorScheme}
-              onChange={handleColorSchemeChange}
-              data={[
-                { value: 'light', label: <Tooltip label="Light"><IconSun size={14} /></Tooltip> },
-                { value: 'dark', label: <Tooltip label="Dark"><IconMoon size={14} /></Tooltip> },
-                { value: 'auto', label: <Tooltip label="System"><IconDeviceDesktop size={14} /></Tooltip> },
-              ]}
-            />
-
-            {/* Language toggle */}
-            <SegmentedControl
-              size="xs"
-              value={locale}
-              onChange={(v) => setLocale(v as 'en' | 'ur')}
-              data={[
-                { value: 'en', label: 'EN' },
-                { value: 'ur', label: 'اردو' },
-              ]}
-            />
-
-            {/* Account: login happens on the main site, which shares the API's cookies */}
-            {!authLoading && (user ? (
-              <Menu shadow="md" position="bottom-end">
-                <Menu.Target>
-                  <Button size="compact-sm" variant="subtle" leftSection={<IconUser size={14} />}>{user.name}</Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item onClick={() => logout()}>{t('authLogout')}</Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-            ) : (
-              <Button size="compact-sm" variant="light" leftSection={<IconLogin size={14} />} onClick={login}>{t('authLogin')}</Button>
+          <Group h="100%" gap={0} wrap="nowrap" className={classes.nav} component="nav" aria-label={t('appTitle')} visibleFrom="sm">
+            {NAV_ITEMS.map(({ value, label }) => (
+              <NavLink
+                key={value}
+                href={`/${value}`}
+                label={t(label)}
+                active={activeTab === value}
+                noWrap
+                className={classes.navLink}
+                onClick={(event) => {
+                  event.preventDefault();
+                  setPage(value);
+                }}
+              />
             ))}
           </Group>
         </Group>
+
+        <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }} visibleFrom="sm">
+          {/* Other Nawishta apps */}
+          <AppSwitcher />
+
+          {/* Account: login happens on the main site, which shares the API's cookies */}
+          {!authLoading && (user ? (
+            <Menu
+              shadow="md"
+              position="bottom-end"
+              transitionProps={{ transition: 'pop-top-right' }}
+              onClose={() => setUserMenuOpened(false)}
+              onOpen={() => setUserMenuOpened(true)}
+            >
+              <Menu.Target>
+                <UnstyledButton className={classes.user}>
+                  <Group gap={7} wrap="nowrap">
+                    <Avatar alt={user.name} radius="xl" size={28} className={classes.avatar} />
+                    <Text fw={500} size="sm" lh={1} mr={3} c="var(--nw-chrome-fg)">{user.name}</Text>
+                    <IconChevronDown
+                      size={16}
+                      stroke={1.5}
+                      style={{
+                        color: 'var(--nw-chrome-fg)',
+                        transform: userMenuOpened ? 'rotate(180deg)' : 'rotate(0)',
+                        transitionDuration: '250ms',
+                      }}
+                    />
+                  </Group>
+                </UnstyledButton>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item component="a" href={accountUrl('/profile')} leftSection={<IconSettings size={16} stroke={1.5} />}>
+                  {t('authProfile')}
+                </Menu.Item>
+                <Menu.Item component="a" href={accountUrl('/account/change-password')} leftSection={<IconLockPassword size={16} stroke={1.5} />}>
+                  {t('authChangePassword')}
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item onClick={() => logout()} leftSection={<IconLogout size={16} stroke={1.5} />}>
+                  {t('authLogout')}
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+          ) : (
+            <Button size="compact-sm" variant="light" leftSection={<IconLogin size={14} />} onClick={login}>{t('authLogin')}</Button>
+          ))}
+        </Group>
+
+        <Burger
+          opened={drawerOpened}
+          onClick={toggleDrawer}
+          hiddenFrom="sm"
+          color="var(--nw-chrome-fg)"
+          aria-label={t('appTitle')}
+        />
       </AppShell.Header>
+
+      <Drawer
+        opened={drawerOpened}
+        onClose={closeDrawer}
+        size="100%"
+        padding="md"
+        title={
+          <Group gap="xs">
+            <img src={logo} alt="" className={classes.logo} />
+            <Title order={4} size="h4" ff="heading" c="var(--nw-chrome-rule)">{t('appTitle')}</Title>
+          </Group>
+        }
+        hiddenFrom="sm"
+        zIndex={1000000}
+      >
+        <ScrollArea h="calc(100vh - 80px)" mx="-md">
+          <Divider my="sm" />
+          <NavLink
+            href="/"
+            label={t('navHome')}
+            active={activeTab === 'home'}
+            onClick={(event) => {
+              event.preventDefault();
+              setPage('home');
+              closeDrawer();
+            }}
+          />
+          {NAV_ITEMS.map(({ value, label }) => (
+            <NavLink
+              key={value}
+              href={`/${value}`}
+              label={t(label)}
+              active={activeTab === value}
+              onClick={(event) => {
+                event.preventDefault();
+                setPage(value);
+                closeDrawer();
+              }}
+            />
+          ))}
+
+          <Divider my="sm" />
+
+          <Group my="sm" px="md">
+            <AppSwitcher />
+          </Group>
+
+          <Divider my="sm" />
+
+          {!authLoading && (user ? (
+            <>
+              <NavLink component="a" href={accountUrl('/profile')} label={t('authProfile')} leftSection={<IconSettings size={16} stroke={1.5} />} />
+              <NavLink component="a" href={accountUrl('/account/change-password')} label={t('authChangePassword')} leftSection={<IconLockPassword size={16} stroke={1.5} />} />
+              <NavLink onClick={() => { logout(); closeDrawer(); }} label={t('authLogout')} leftSection={<IconLogout size={16} stroke={1.5} />} />
+            </>
+          ) : (
+            <Group justify="center" px="md" pb="xl">
+              <Button fullWidth leftSection={<IconLogin size={14} />} onClick={() => { login(); closeDrawer(); }}>{t('authLogin')}</Button>
+            </Group>
+          ))}
+        </ScrollArea>
+      </Drawer>
 
       <AppShell.Main>
         <Box style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <Suspense fallback={<Center py="xl"><Loader size="md" /></Center>}>
+            {activeTab === 'home' && <Home onOpenTool={setPage} onBrowseDictionary={browseDictionary} />}
             {activeTab === 'converter' && <Converter />}
             {activeTab === 'dictionary' && <DictionaryManager />}
             {activeTab === 'spelling' && <SpellingWords />}
@@ -167,6 +238,25 @@ export default function App({ colorScheme, onColorSchemeChange, theme, onThemeCh
           </Suspense>
         </Box>
       </AppShell.Main>
+
+      {/* A static band after the page content, like main-site/library-editor's own footer —
+          not an AppShell.Footer bar pinned to the viewport bottom. */}
+      <Box component="footer" className={classes.footer}>
+        <Group justify="space-between" px="md" className={classes.footerInner}>
+          <a href={MAIN_SITE} aria-label={t('appsLogo')} title={t('appsLogo')} className={classes.logoLink}>
+            <img src={logo} alt="" className={classes.logo} />
+          </a>
+
+          <Group gap="sm">
+            {/* Language toggle */}
+            <LanguageMenu />
+
+            {/* Theme: Nawishta, or one of vajehyab.com's four looks (White/Dark/Sunny/Solarised).
+                Each fixes its own light/dark colour scheme, so there is no separate toggle. */}
+            <ThemeMenu theme={theme} onThemeChange={onThemeChange} />
+          </Group>
+        </Group>
+      </Box>
     </AppShell>
   );
 }

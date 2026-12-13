@@ -11,10 +11,12 @@ export default defineConfig({
     // build instead (as library-editor does).
     conditions: ['import', 'module', 'browser', 'default'],
   },
-  // The app talks to the API directly (see src/config.ts); 4500 is the port development/
-  // docker-compose.yml publishes it on, so local and compose runs share one CORS origin.
+  // The app talks to the API directly (see src/config.ts). Must match the "languageTools"
+  // resource's port in environment/development/apphost/AppHost.cs — Vite's own dev server
+  // binds whatever this says, regardless of what AppHost.cs declares, so hot reload silently
+  // stops working (you end up looking at a different, stale process) if they ever drift apart.
   server: {
-    port: 4500,
+    port: 4400,
   },
   test: {
     environment: 'node',

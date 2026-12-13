@@ -42,14 +42,14 @@ describe('config', () => {
 
         expect(config.NODE_ENV).toBe('local');
         expect(config.API_URL).toBe('http://localhost:4000');
-        expect(config.MAIN_SITE).toBe('http://localhost:4200');
+        expect(config.MAIN_SITE).toBe('http://localhost:4100');
     });
 
     it('resolves the links to the other apps like the rest', async () => {
         let config = await import('./config');
-        expect(config.LIBRARIES_URL).toBe('http://localhost:4000');
+        expect(config.LIBRARIES_URL).toBe('http://localhost:4200');
         expect(config.LIBRARY_EDITOR_URL).toBe('http://localhost:4300');
-        expect(config.DICTIONARY_URL).toBe('http://localhost:4500');
+        expect(config.DICTIONARY_URL).toBe('http://localhost:4400');
 
         vi.resetModules();
         window.__ENV__ = {
