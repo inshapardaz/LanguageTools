@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import Cookies from 'js-cookie';
 import en, { type TranslationKeys } from './en';
 import ur from './ur';
 
@@ -6,18 +7,21 @@ export type Locale = 'en' | 'ur';
 
 const translations: Record<Locale, Record<TranslationKeys, string>> = { en, ur };
 
-const STORAGE_KEY = 'app-locale';
+// Shares the same cookie key as the other Nawishta apps (main-site, library-ui, library-editor),
+// so the language choice carries over between them even though this app has its own, simpler
+// i18n system rather than react-i18next.
+const STORAGE_KEY = 'i18nextLng';
 
 export function getStoredLocale(): Locale {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = Cookies.get(STORAGE_KEY);
     if (stored === 'ur' || stored === 'en') return stored;
   } catch { /* ignore */ }
-  return 'en';
+  return 'ur';
 }
 
 export function setStoredLocale(locale: Locale) {
-  try { localStorage.setItem(STORAGE_KEY, locale); } catch { /* ignore */ }
+  try { Cookies.set(STORAGE_KEY, locale, { expires: 365 }); } catch { /* ignore */ }
 }
 
 export function getTranslations(locale: Locale) {

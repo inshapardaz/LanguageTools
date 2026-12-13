@@ -2,8 +2,16 @@
 // tints, the colour itself, and three shades.
 
 export const DEFAULT_ACCENT = '#b8863a';
-// Accent for the plain white/black themes: a neutral blue.
-export const PLAIN_ACCENT = '#1c7ed6';
+
+// Accent per theme (white/dark/sunny/solarised are modelled on vajehyab.com's four themes:
+// روشن / تیرہ / آفتابی / مہتابی). Matches main-site's theme/accent.js.
+export const THEME_ACCENT: Record<string, string> = {
+  nawishta: DEFAULT_ACCENT,
+  white: '#2f6fdb',
+  dark: '#5b9bf0',
+  sunny: '#b5451b',
+  solarised: '#e08a4a',
+};
 
 const HEX = /^#[0-9a-f]{6}$/i;
 

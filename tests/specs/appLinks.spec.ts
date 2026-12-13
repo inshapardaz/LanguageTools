@@ -4,13 +4,13 @@ import { test, expect } from '@playwright/test';
 test.describe('Links to the other apps', () => {
     test('the logo goes to the main site home page', async ({ page }) => {
         await page.goto('/');
-        await expect(page.getByRole('link', { name: 'Nawishta home' })).toHaveAttribute('href', 'http://localhost:4200');
+        await expect(page.getByRole('link', { name: 'Nawishta home' })).toHaveAttribute('href', 'http://localhost:4100');
     });
 
     test('the app switcher lists the other apps', async ({ page }) => {
         await page.goto('/');
         await page.getByRole('button', { name: 'Nawishta apps' }).click();
-        await expect(page.getByRole('menuitem', { name: 'Libraries', exact: true })).toHaveAttribute('href', 'http://localhost:4000');
+        await expect(page.getByRole('menuitem', { name: 'Libraries', exact: true })).toHaveAttribute('href', 'http://localhost:4200');
         await expect(page.getByRole('menuitem', { name: 'Library editor' })).toHaveAttribute('href', 'http://localhost:4300');
         await expect(page.getByRole('menuitem', { name: 'Dictionary and tools' })).toHaveAttribute('aria-current', 'true');
     });

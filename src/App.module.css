@@ -46,11 +46,18 @@
   color: var(--nw-chrome-fg);
 }
 
-.header :global(.mantine-SegmentedControl-root) {
+.footer :global(.mantine-ActionIcon-root) {
+  --ai-color: var(--nw-chrome-fg);
+  color: var(--nw-chrome-fg);
+}
+
+.header :global(.mantine-SegmentedControl-root),
+.footer :global(.mantine-SegmentedControl-root) {
   background-color: rgba(128, 128, 128, 0.18);
 }
 
-.header :global(.mantine-SegmentedControl-label) {
+.header :global(.mantine-SegmentedControl-label),
+.footer :global(.mantine-SegmentedControl-label) {
   color: var(--nw-chrome-fg-soft);
 
   &[data-active] {

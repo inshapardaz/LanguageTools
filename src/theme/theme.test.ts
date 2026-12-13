@@ -1,6 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Cookies from 'js-cookie';
 import { DEFAULT_ACCENT, isValidAccent, makeAccentPalette } from './accent';
 import { DEFAULT_THEME, THEMES, forcedColorScheme, getStoredTheme, isThemeName, setStoredTheme } from './index';
+
+// This project's unit tests run in plain Node (no jsdom), so js-cookie — which reads/writes
+// `document.cookie` — needs a minimal fake document to work against.
+function createFakeDocument() {
+  const jar: Record<string, string> = {};
+  return {
+    get cookie() {
+      return Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ');
+    },
+    set cookie(value: string) {
+      const [pair, ...attrs] = value.split(';');
+      const eq = pair.indexOf('=');
+      const key = pair.slice(0, eq).trim();
+      if (attrs.some((attr) => attr.includes('1970'))) {
+        delete jar[key];
+      } else {
+        jar[key] = pair.slice(eq + 1);
+      }
+    },
+  };
+}
 
 describe('makeAccentPalette', () => {
   it('returns ten shades with the accent itself at the primary shade (index 6)', () => {
@@ -16,29 +38,33 @@ describe('makeAccentPalette', () => {
 });
 
 describe('themes', () => {
-  it('knows the three themes and rejects anything else', () => {
-    expect(THEMES).toEqual(['nawishta', 'white', 'black']);
+  beforeEach(() => {
+    vi.stubGlobal('document', createFakeDocument());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('knows the five themes and rejects anything else', () => {
+    expect(THEMES).toEqual(['nawishta', 'white', 'dark', 'sunny', 'solarised']);
     expect(isThemeName('white')).toBe(true);
     expect(isThemeName('neon')).toBe(false);
   });
 
-  it('pins the colour scheme only for the plain themes', () => {
+  it('pins the colour scheme only for the four vajehyab-derived themes', () => {
     expect(forcedColorScheme('nawishta')).toBeUndefined();
     expect(forcedColorScheme('white')).toBe('light');
-    expect(forcedColorScheme('black')).toBe('dark');
+    expect(forcedColorScheme('dark')).toBe('dark');
+    expect(forcedColorScheme('sunny')).toBe('light');
+    expect(forcedColorScheme('solarised')).toBe('dark');
   });
 
-  it('falls back to the default theme when storage is unavailable or holds junk', () => {
+  it('falls back to the default theme when the cookie is unset or holds junk', () => {
     expect(getStoredTheme()).toBe(DEFAULT_THEME);
-    const store = new Map<string, string>();
-    (globalThis as any).localStorage = {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-    };
-    store.set('uiTheme', 'neon');
+    Cookies.set('uiTheme', 'neon');
     expect(getStoredTheme()).toBe(DEFAULT_THEME);
-    setStoredTheme('black');
-    expect(getStoredTheme()).toBe('black');
-    delete (globalThis as any).localStorage;
+    setStoredTheme('dark');
+    expect(getStoredTheme()).toBe('dark');
   });
 });

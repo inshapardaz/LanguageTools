@@ -20,7 +20,7 @@ const DIRECTIONS: { value: string; labelKey: TranslationKeys }[] = [
 
 const SCRIPT_INFO: Record<string, { dir: 'ltr' | 'rtl'; placeholder: string; fontFamily: string }> = {
   Roman: { dir: 'ltr', placeholder: 'Type romanised text here...', fontFamily: 'inherit' },
-  UrduArabic: { dir: 'rtl', placeholder: '...یہاں اردو ٹائپ کریں', fontFamily: "'Urdu UI', inherit" },
+  UrduArabic: { dir: 'rtl', placeholder: '...یہاں اردو ٹائپ کریں', fontFamily: 'var(--mantine-font-family)' },
   HindiDevanagari: { dir: 'ltr', placeholder: 'यहाँ हिंदी टाइप करें...', fontFamily: "'Noto Sans Devanagari', sans-serif" },
 };
 

@@ -1,5 +1,5 @@
-import { AppShell, Group, Tabs, Title, Text, Box, SegmentedControl, Tooltip, useMantineColorScheme, type MantineColorScheme, Loader, Center, Button, Menu } from '@mantine/core';
-import { IconLanguage, IconBook, IconLibrary, IconEdit, IconSun, IconMoon, IconDeviceDesktop, IconAbc, IconLogin, IconUser, IconTextSpellcheck } from '@tabler/icons-react';
+import { AppShell, Group, Tabs, Title, Text, Box, SegmentedControl, Loader, Center, Button, Menu } from '@mantine/core';
+import { IconLanguage, IconBook, IconLibrary, IconEdit, IconAbc, IconLogin, IconUser, IconTextSpellcheck } from '@tabler/icons-react';
 import { lazy, Suspense, useCallback } from 'react';
 import { useRouter } from './router';
 import { useI18n } from './i18n';
@@ -20,26 +20,17 @@ const Corrections = lazy(() => import('./pages/Corrections'));
 const TextEditor = lazy(() => import('./pages/TextEditor'));
 
 interface AppProps {
-  colorScheme: MantineColorScheme;
-  onColorSchemeChange: (scheme: MantineColorScheme) => void;
   theme: ThemeName;
   onThemeChange: (theme: ThemeName) => void;
 }
 
-export default function App({ colorScheme, onColorSchemeChange, theme, onThemeChange }: AppProps) {
+export default function App({ theme, onThemeChange }: AppProps) {
   const { route, setPage, browseDictionary, backToList } = useRouter();
   const { locale, setLocale, t } = useI18n();
-  const { setColorScheme } = useMantineColorScheme();
   const { user, loading: authLoading, login, logout } = useAuth();
 
   // The editor keeps unsaved work as a browser draft, so leaving its tab needs no guard.
   const handleTabChange = useCallback((v: string | null) => setPage(v || 'converter'), [setPage]);
-
-  const handleColorSchemeChange = (scheme: string) => {
-    const s = scheme as MantineColorScheme;
-    onColorSchemeChange(s);
-    setColorScheme(s);
-  };
 
   const activeTab = route.page === 'natural-dictionary' ? 'natural-dictionary'
     : route.page === 'dictionary' ? 'dictionary'
@@ -51,6 +42,7 @@ export default function App({ colorScheme, onColorSchemeChange, theme, onThemeCh
   return (
     <AppShell
       header={{ height: 60 }}
+      footer={{ height: 48 }}
       padding="md"
       styles={{
         main: { display: 'flex', flexDirection: 'column', minHeight: '100vh' },
@@ -58,6 +50,11 @@ export default function App({ colorScheme, onColorSchemeChange, theme, onThemeCh
           fontFamily: 'var(--mantine-font-family)',
           backgroundColor: 'var(--nw-chrome-bg)',
           borderBottom: '3px solid var(--nw-chrome-rule)',
+        },
+        footer: {
+          fontFamily: 'var(--mantine-font-family)',
+          backgroundColor: 'var(--nw-chrome-footer-bg)',
+          borderTop: '3px solid var(--nw-chrome-rule)',
         },
       }}
     >
@@ -104,33 +101,6 @@ export default function App({ colorScheme, onColorSchemeChange, theme, onThemeCh
             {/* Other Nawishta apps */}
             <AppSwitcher />
 
-            {/* Theme: Nawishta, plain white or plain black */}
-            <ThemeMenu theme={theme} onThemeChange={onThemeChange} />
-
-            {/* Color scheme toggle (Nawishta theme only: the plain themes fix the scheme) */}
-            <SegmentedControl
-              size="xs"
-              disabled={theme !== 'nawishta'}
-              value={colorScheme}
-              onChange={handleColorSchemeChange}
-              data={[
-                { value: 'light', label: <Tooltip label="Light"><IconSun size={14} /></Tooltip> },
-                { value: 'dark', label: <Tooltip label="Dark"><IconMoon size={14} /></Tooltip> },
-                { value: 'auto', label: <Tooltip label="System"><IconDeviceDesktop size={14} /></Tooltip> },
-              ]}
-            />
-
-            {/* Language toggle */}
-            <SegmentedControl
-              size="xs"
-              value={locale}
-              onChange={(v) => setLocale(v as 'en' | 'ur')}
-              data={[
-                { value: 'en', label: 'EN' },
-                { value: 'ur', label: 'اردو' },
-              ]}
-            />
-
             {/* Account: login happens on the main site, which shares the API's cookies */}
             {!authLoading && (user ? (
               <Menu shadow="md" position="bottom-end">
@@ -167,6 +137,25 @@ export default function App({ colorScheme, onColorSchemeChange, theme, onThemeCh
           </Suspense>
         </Box>
       </AppShell.Main>
+
+      <AppShell.Footer px="md" className={classes.footer}>
+        <Group h="100%" justify="flex-end">
+          {/* Language toggle */}
+          <SegmentedControl
+            size="xs"
+            value={locale}
+            onChange={(v) => setLocale(v as 'en' | 'ur')}
+            data={[
+              { value: 'en', label: 'EN' },
+              { value: 'ur', label: 'اردو' },
+            ]}
+          />
+
+          {/* Theme: Nawishta, or one of vajehyab.com's four looks (White/Dark/Sunny/Solarised).
+              Each fixes its own light/dark colour scheme, so there is no separate toggle. */}
+          <ThemeMenu theme={theme} onThemeChange={onThemeChange} />
+        </Group>
+      </AppShell.Footer>
     </AppShell>
   );
 }

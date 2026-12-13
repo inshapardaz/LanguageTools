@@ -10,7 +10,7 @@ import {
 
 // The spelling dictionary: one word list per language, used by the spell checker.
 const LANGUAGES = {
-  ur: { dir: 'rtl' as const, fontFamily: "'Urdu UI', inherit" },
+  ur: { dir: 'rtl' as const, fontFamily: 'var(--mantine-font-family)' },
   hi: { dir: 'ltr' as const, fontFamily: "'Noto Sans Devanagari', sans-serif" },
   en: { dir: 'ltr' as const, fontFamily: 'inherit' },
 };
