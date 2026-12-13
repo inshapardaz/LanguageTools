@@ -82,23 +82,40 @@
   color: var(--nw-chrome-fg);
 }
 
-.footer :global(.mantine-ActionIcon-root) {
-  --ai-color: var(--nw-chrome-fg);
-  color: var(--nw-chrome-fg);
-}
-
-.header :global(.mantine-SegmentedControl-root),
-.footer :global(.mantine-SegmentedControl-root) {
+.header :global(.mantine-SegmentedControl-root) {
   background-color: rgba(128, 128, 128, 0.18);
 }
 
-.header :global(.mantine-SegmentedControl-label),
-.footer :global(.mantine-SegmentedControl-label) {
+.header :global(.mantine-SegmentedControl-label) {
   color: var(--nw-chrome-fg-soft);
 
   &[data-active] {
     color: var(--ink);
   }
+}
+
+/* The page footer: a static band after the page content (not a fixed AppShell bar), matching
+   main-site/library-editor's own footer — same background, rule and control colours as the
+   header, just border-top instead of border-bottom. */
+.footer {
+  background-color: var(--nw-chrome-footer-bg);
+  border-top: 3px solid var(--nw-chrome-rule);
+}
+
+.footerInner {
+  padding-top: var(--mantine-spacing-xl);
+  padding-bottom: var(--mantine-spacing-xl);
+}
+
+.footer :global(.mantine-ActionIcon-root) {
+  --ai-color: var(--nw-chrome-fg);
+  color: var(--nw-chrome-fg);
+}
+
+.footer :global(.mantine-ActionIcon-root[data-variant='default']) {
+  --ai-bg: transparent;
+  background: transparent;
+  --ai-bd: 1px solid var(--nw-chrome-fg-soft);
 }
 
 /* The "Log in" button: outlined on the bar rather than a tinted fill */

@@ -4,7 +4,10 @@ import { test, expect } from '@playwright/test';
 test.describe('Links to the other apps', () => {
     test('the logo goes to the main site home page', async ({ page }) => {
         await page.goto('/');
-        await expect(page.getByRole('link', { name: 'Nawishta home' })).toHaveAttribute('href', 'http://localhost:4100');
+        // The header and the footer each have their own logo link to the main site.
+        for (const link of await page.getByRole('link', { name: 'Nawishta home' }).all()) {
+            await expect(link).toHaveAttribute('href', 'http://localhost:4100');
+        }
     });
 
     test('the app switcher lists the other apps', async ({ page }) => {

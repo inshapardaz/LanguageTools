@@ -1,4 +1,4 @@
-import { AppShell, Avatar, Group, NavLink, Title, Text, Box, SegmentedControl, Loader, Center, Button, Menu, UnstyledButton, Burger, Drawer, Divider, ScrollArea } from '@mantine/core';
+import { AppShell, Avatar, Group, NavLink, Title, Text, Box, Loader, Center, Button, Menu, UnstyledButton, Burger, Drawer, Divider, ScrollArea } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconLogin, IconChevronDown, IconSettings, IconLockPassword, IconLogout } from '@tabler/icons-react';
 import { lazy, Suspense, useState } from 'react';
@@ -7,6 +7,7 @@ import { useI18n } from './i18n';
 import { useAuth } from './auth';
 import ThemeMenu from './components/ThemeMenu';
 import AppSwitcher from './components/AppSwitcher';
+import LanguageMenu from './components/LanguageMenu';
 import { MAIN_SITE, accountUrl } from './config';
 import { type ThemeName } from './theme';
 import logo from './assets/logo.png';
@@ -37,7 +38,7 @@ const NAV_ITEMS = [
 
 export default function App({ theme, onThemeChange }: AppProps) {
   const { route, setPage, browseDictionary, backToList } = useRouter();
-  const { locale, setLocale, t } = useI18n();
+  const { t } = useI18n();
   const { user, loading: authLoading, login, logout } = useAuth();
   const [userMenuOpened, setUserMenuOpened] = useState(false);
   const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] = useDisclosure(false);
@@ -53,19 +54,13 @@ export default function App({ theme, onThemeChange }: AppProps) {
   return (
     <AppShell
       header={{ height: 60 }}
-      footer={{ height: 48 }}
       padding="md"
       styles={{
-        main: { display: 'flex', flexDirection: 'column', minHeight: '100vh' },
+        main: { display: 'flex', flexDirection: 'column' },
         header: {
           fontFamily: 'var(--mantine-font-family)',
           backgroundColor: 'var(--nw-chrome-bg)',
           borderBottom: '3px solid var(--nw-chrome-rule)',
-        },
-        footer: {
-          fontFamily: 'var(--mantine-font-family)',
-          backgroundColor: 'var(--nw-chrome-footer-bg)',
-          borderTop: '3px solid var(--nw-chrome-rule)',
         },
       }}
     >
@@ -244,24 +239,24 @@ export default function App({ theme, onThemeChange }: AppProps) {
         </Box>
       </AppShell.Main>
 
-      <AppShell.Footer px="md" className={classes.footer}>
-        <Group h="100%" justify="flex-end">
-          {/* Language toggle */}
-          <SegmentedControl
-            size="xs"
-            value={locale}
-            onChange={(v) => setLocale(v as 'en' | 'ur')}
-            data={[
-              { value: 'en', label: 'EN' },
-              { value: 'ur', label: 'اردو' },
-            ]}
-          />
+      {/* A static band after the page content, like main-site/library-editor's own footer —
+          not an AppShell.Footer bar pinned to the viewport bottom. */}
+      <Box component="footer" className={classes.footer}>
+        <Group justify="space-between" px="md" className={classes.footerInner}>
+          <a href={MAIN_SITE} aria-label={t('appsLogo')} title={t('appsLogo')} className={classes.logoLink}>
+            <img src={logo} alt="" className={classes.logo} />
+          </a>
 
-          {/* Theme: Nawishta, or one of vajehyab.com's four looks (White/Dark/Sunny/Solarised).
-              Each fixes its own light/dark colour scheme, so there is no separate toggle. */}
-          <ThemeMenu theme={theme} onThemeChange={onThemeChange} />
+          <Group gap="sm">
+            {/* Language toggle */}
+            <LanguageMenu />
+
+            {/* Theme: Nawishta, or one of vajehyab.com's four looks (White/Dark/Sunny/Solarised).
+                Each fixes its own light/dark colour scheme, so there is no separate toggle. */}
+            <ThemeMenu theme={theme} onThemeChange={onThemeChange} />
+          </Group>
         </Group>
-      </AppShell.Footer>
+      </Box>
     </AppShell>
   );
 }
