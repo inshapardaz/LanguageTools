@@ -17,7 +17,9 @@ export default function AppSwitcher() {
   const { t } = useI18n();
 
   return (
-    <Menu position="bottom-end" shadow="md" withinPortal>
+    // zIndex above the mobile nav Drawer's (1000000, see App.tsx), so the dropdown isn't hidden
+    // behind it when AppSwitcher is used inside the drawer on mobile.
+    <Menu position="bottom-end" shadow="md" withinPortal zIndex={1000001}>
       <Menu.Target>
         <ActionIcon variant="subtle" size="lg" aria-label={t('appsTitle')}>
           <IconApps size={20} />

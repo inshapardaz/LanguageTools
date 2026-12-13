@@ -1,0 +1,50 @@
+/* Tool cards, modelled on main-site's product-showcase cards (see homePage.module.css), but
+   compact and clickable as a whole rather than carrying their own CTA button. */
+.toolCard {
+  position: relative;
+  overflow: hidden;
+  min-height: rem(140px);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease;
+
+  @mixin hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mantine-shadow-sm);
+  }
+}
+
+.toolBlob {
+  position: absolute;
+  top: rem(-50px);
+  inset-inline-end: rem(-50px);
+  width: rem(140px);
+  height: rem(140px);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold-soft, var(--mantine-primary-color-2)) 0%, transparent 70%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.toolIcon {
+  position: relative;
+  background: linear-gradient(135deg, var(--mantine-primary-color-6), var(--spine, var(--mantine-primary-color-9)));
+  color: var(--paper-card, white);
+}
+
+.toolDescription {
+  position: relative;
+  flex: 1;
+  line-height: 1.6;
+}
+
+.dictionaryRow {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+
+  @mixin hover {
+    background-color: var(--paper-deep);
+  }
+}

@@ -8,6 +8,6 @@ export default class HomePage {
   }
 
   tab(name: string) {
-    return this.page.getByRole('tab', { name, exact: true });
+    return this.page.getByRole('link', { name, exact: true });
   }
 }

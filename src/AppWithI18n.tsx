@@ -72,12 +72,26 @@ export default function AppWithI18n() {
   }, [themeName]);
 
   const dir: 'ltr' | 'rtl' = locale === 'ur' ? 'rtl' : 'ltr';
+
+  // DirectionProvider's `initialDirection` prop only feeds its own React context — it doesn't
+  // touch the DOM. Mantine menus/popovers render into a portal appended to <body>, outside the
+  // `dir={dir}` div below, so without this they'd always compute as ltr (wrong icon/text order
+  // and alignment in RTL) regardless of the app's own locale.
+  useEffect(() => {
+    document.documentElement.setAttribute('dir', dir);
+  }, [dir]);
+
+  const tr = useMemo(() => getTranslations(locale), [locale]);
+  const t = useCallback((key: TranslationKeys, ...args: (string | number)[]) => tFn(tr, key, ...args), [tr]);
+
+  useEffect(() => {
+    document.title = `${t('appTitle')} - ${t('appSubtitle')}`;
+  }, [t]);
+
   const theme = useMemo(
     () => createAppTheme(themeName, locale === 'ur' ? baseUrFor(urduFont) : baseEnFor(urduFont)),
     [themeName, locale, urduFont],
   );
-  const tr = useMemo(() => getTranslations(locale), [locale]);
-  const t = useCallback((key: TranslationKeys, ...args: (string | number)[]) => tFn(tr, key, ...args), [tr]);
 
   const i18nValue = useMemo(() => ({ locale, setLocale, tr, t, dir }), [locale, setLocale, tr, t, dir]);
 
